@@ -5,15 +5,21 @@ monolith (`ElectricityTradingPlatform/`) and the decomposed platform
 (`ElectricityTradingDecomposed/`): the Pricing microservice extraction, how the
 two behave, and how to test the microservice.
 
-- [`differences-and-behavior.md`](differences-and-behavior.md) — side-by-side
+- [`differences-and-behavior.md`] — side-by-side
   comparison of the original monolith and the decomposed version, and what you
   observe in normal operation, failure, deployment, scaling, and monitoring.
-- [`test-cases.md`](test-cases.md) — runnable manual/integration test cases
-  for `PricingService.Api` and the remote-provider integration: health,
-  prices, fault injection, round-robin, fault isolation, timeouts, the feature
-  flag, side-by-side health, and independent deployability.
+  
+- [`Lab1.md`] — Run the monolith application, understand the service boundary.
+
+- [`Lab2.md`] — Breakdown the monolith into two applications and validate it's functionalities.
 
 The decomposed projects live under `ElectricityTradingDecomposed/`
 (`Monolith/` + `PricingService.Api/`); the original monolith is untouched at
 `ElectricityTradingPlatform/`.
 
+## Prerequisites
+
+- .NET 10 SDK installed (`dotnet --version`).
+- Project location: `microservices/ElectricityTradingPlatform/`.
+- Everything assumes the default URL `http://localhost:5000`.
+- Install SQLite viewer extension in the VScode [https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer](https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer)

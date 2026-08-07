@@ -31,7 +31,7 @@ still exists, but the new service gradually takes it over via a feature flag.
 ## Part 1 — Implement / run the Pricing microservice
 
 The microservice is independent of the monolith: it has its own `Program.cs`,
-its own `PricingDbContext`, its own `pricing.db`, and its own background feed.
+its own `pricing.db`, and its own background feed.
 
 **Step 1.** Open a terminal and build + run the Pricing service:
 
@@ -54,16 +54,11 @@ and `updatedAtUtc`.
 
 **Step 3.** Confirm it ticks independently (own DB, own feed):
 
-```bash
-curl -s http://localhost:5200/prices/Base%20Load | python3 -c "import sys,json;print(json.load(sys.stdin)['currentPrice'])"
-sleep 7
-curl -s http://localhost:5200/prices/Base%20Load | python3 -c "import sys,json;print(json.load(sys.stdin)['currentPrice'])"
+```
+Open the sqlite file a refresh every 5s, it should update the values.
 ```
 
 Expected: the two values differ (the feed drifts every ~5s).
-
-> Keep this terminal running. **Note:** this service is completely independent
-> of the monolith — you can run it alone, with no monolith at all.
 
 ---
 
@@ -84,10 +79,7 @@ ASPNETCORE_ENVIRONMENT=Development Features__UseRemotePricing=true \
 **Step 2.** Confirm the monolith now takes prices from the Pricing API:
 
 ```bash
-curl http://localhost:5000/health
-curl -X POST http://localhost:5000/api/orders \
-  -H "Content-Type: application/json" \
-  -d '{"trader":"Demo","commodity":"Intraday","volume":10,"price":50,"side":"Buy"}'
+Go to the UI reports page, scroll to the bottom, compare the current prices with the DB of the API.
 ```
 
 **Observe** the monolith's server console: you should see
@@ -102,7 +94,10 @@ microservice. The **Current prices** table at `/Reports/Daily` also shows the
 
 ## Part 3 — Test the advantages of the microservice
 
-### Advantage 1 — Fault isolation (graceful degradation)
+### Advantages 
+ - 1. Fault isolation (graceful degradation)
+ - 2. Independent deployability
+ - 3. Blast-radius containment
 
 1. With the Pricing service running, submit an order (this populates the
    monolith's last-known-price cache).
@@ -115,67 +110,13 @@ curl -X POST http://localhost:5000/api/orders \
   -d '{"trader":"Demo","commodity":"Intraday","volume":10,"price":50,"side":"Buy"}'
 ```
 
-Expected: the order **still succeeds** (`201`). The monolith console logs
-`Falling back to last known price for Intraday: <price>`. The monolith did not
+Expected: the order **still succeeds** (`201`). The monolith did not
 go down.
 
 **Observation — the monolith is resilient** to the pricing service being
 unavailable; it degrades to a last-known price rather than failing.
 
-### Advantage 2 — Independent deployability
-
-1. With Pricing down, loop orders against the monolith (leave it running):
-
-```bash
-for i in $(seq 1 50); do
-  curl -s -o /dev/null -X POST http://localhost:5000/api/orders \
-    -H "Content-Type: application/json" \
-    -d '{"trader":"Demo","commodity":"Base Load","volume":5,"price":40,"side":"Buy"}'
-done
-```
-
-2. In the Pricing terminal, restart the Pricing service:
-
-```bash
-ASPNETCORE_ENVIRONMENT=Development dotnet run --urls http://localhost:5200
-```
-
-Expected: **all 50 orders succeed** while the service restarts; the monolith
-never stops serving. You can deploy a new Pricing version without touching the
-monolith.
-
-### Advantage 3 — Blast-radius containment (a stuck call doesn't hang the monolith)
-
-1. Ensure Pricing is running, then arm a fault that makes the **next** price
-   call hang for 5 seconds (fault injection only exists outside Production):
-
-```bash
-curl -X POST "http://localhost:5200/debug/simulate-hang?durationSeconds=5"
-```
-
-2. Immediately submit an order:
-
-```bash
-curl -s -w "\nstatus=%{http_code} time=%{time_total}s\n" \
-  -X POST http://localhost:5000/api/orders \
-  -H "Content-Type: application/json" \
-  -d '{"trader":"Demo","commodity":"Intraday","volume":10,"price":50,"side":"Buy"}'
-```
-
-Expected: `201`, completing in ~1.2s (the ~600ms timeout + one retry) — **not**
-5s. The monolith logs the timeout and falls back. A stuck downstream call is
-bounded, it does not hang the monolith.
-
-3. While the hang is still armed, confirm other endpoints stay fast (they never
-   call Pricing):
-
-```bash
-time curl -s -o /dev/null http://localhost:5000/Orders
-```
-
-Expected: completes in milliseconds.
-
-### Advantage 4 — Independent scaling (two pricing instances, round-robin)
+### Advantage 4 —  - Independent scaling (two pricing instances, round-robin)
 
 1. Restart the monolith pointing at **two** instances:
 
@@ -213,11 +154,7 @@ done
 ```
 
 4. **Prove the distribution** — check the monolith log for a mix of both
-   instances (or the `/Reports/Daily` **Source** column):
-
-```bash
-grep "served by instance" <monolith log>
-```
+   instances.
 
 Expected: a mix of `http://localhost:5200` and `http://localhost:5201` — the
 monolith round-robins calls across the two instances. You scaled pricing
@@ -243,8 +180,7 @@ independently.
 ## Part 4 — Cleanup
 
 ```bash
-pkill -f "ElectricityTradingPlatform.dll" 2>/dev/null || true
-pkill -f "PricingService.Api.dll" 2>/dev/null || true
+Stop all processed and Exit all the terminals
 ```
 
 ## Ports reference
@@ -257,8 +193,6 @@ pkill -f "PricingService.Api.dll" 2>/dev/null || true
 
 ## Summary questions
 
-1. What is the Strangler Fig pattern, and how does the `IPriceProvider` seam +
-   `Features:UseRemotePricing` flag demonstrate it?
-2. List the five microservice advantages demonstrated and the evidence you saw
-   for each.
+1. What is the Strangler Fig pattern?
+2. List the five microservice advantages demonstrated and the evidence you saw for each.
 3. How did the monolith stay up when the Pricing service was down or hung?

@@ -4,12 +4,6 @@
 > module structure, and where a *service boundary* would be drawn for a
 > domain-driven decomposition.
 
-## 0. Prerequisites
-
-- .NET 10 SDK installed (`dotnet --version`).
-- Project location: `microservices/ElectricityTradingPlatform/`.
-- Everything assumes the default URL `http://localhost:5000`.
-
 ---
 
 ## Part 1 — Run the monolith
