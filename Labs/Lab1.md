@@ -18,7 +18,7 @@
 
 ```bash
 cd ElectricityTradingPlatform
-./run.sh
+dotnet run 
 ```
 
 **Step 2.** Confirm it is healthy:
@@ -75,11 +75,6 @@ curl http://localhost:5000/Notifications      # a notification exists for it
 Pricing, Settlement, Notifications, and Reporting. All five modules read and
 write the same store via a single `TradingPlatformDbContext`.
 
-**Task B — watch the price feed.** Look at the server console. Every ~5 seconds
-you should see `Price tick ...` lines as `MarketPriceFeedBackgroundService`
-drifts the current price. Refresh `/Reports/Daily` to see the **Current prices**
-table change.
-
 ---
 
 ## Part 3 — Understand the service boundary
@@ -89,11 +84,7 @@ table change.
 > things that change together and hide the things that don't need to be known
 > by other modules.
 
-**Step 1.** Inspect `Program.cs` and `Data/TradingPlatformDbContext.cs`. Note
-that all module services are registered in one DI container and all entities
-live in one `DbContext`.
-
-**Step 2.** Identify the boundaries by asking: *what could be deployed,
+Identify the boundaries by asking: *what could be deployed,
 versioned, and scaled independently?*
 
 - **Pricing** is the strongest candidate: it owns `MarketPrices`, generates
@@ -104,15 +95,6 @@ versioned, and scaled independently?*
   shared order/settlement tables and to each other, so drawing a clean boundary
   between them is harder.
 
-**Step 3.** Fill in the table:
-
-| Candidate service | Owns (data / behaviour) | Consumed by | Good boundary? Why? |
-| ----------------- | ----------------------- | ----------- | ------------------- |
-| Pricing           | `MarketPrices` + background feed | Orders (for match), Reporting (for display) | **Yes** — cohesive, hidden internals, replaceable source |
-| Settlement        | `Settlements`           | Order lifecycle | ? |
-| Notifications     | `Notifications`         | Order lifecycle | ? |
-| Reporting         | reads all tables        | UI only      | ? |
-
 > For this lab, note the **Pricing** boundary. Lab 2 extracts exactly that
 > module into a microservice and compares the two.
 
@@ -120,14 +102,10 @@ versioned, and scaled independently?*
 
 ## Part 4 — Stop the app
 
-Press `Ctrl+C` in the app terminal, or:
-
-```bash
-pkill -f ElectricityTradingPlatform.dll
-```
+Press `Ctrl+C` in the app terminal
 
 ## Summary questions
 
 1. What are the five modules, and what does each own?
-2. How do the modules share data? (Hint: one `DbContext` / one SQLite file.)
+2. How do the modules share data?
 3. Which module is the cleanest candidate for extraction, and why?

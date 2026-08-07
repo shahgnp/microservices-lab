@@ -39,6 +39,92 @@ implementations:
 
 The active one is chosen by the `Features:UseRemotePricing` flag.
 
+### 2.1 Code: the internal DB read becomes an HTTP request
+
+The one change that turns an internal function call into a network call is the
+switch in **which `IPriceProvider`** is registered — the call site in
+`OrderService` is unchanged.
+
+**Call site (identical in both modes) — `Modules/Orders/OrderService.cs`:**
+`OrderService` depends only on the interface, never on a concrete source:
+
+```csharp
+private readonly IPriceProvider _pricing;
+
+// Pricing the order reaches the configured price source (in-process or remote).
+var market = await _pricing.GetCurrentPriceAsync(commodity, ct);
+```
+
+**Before — local (internal function / DB read):**
+`InProcessPriceProvider` calls the in-process `PricingService`, which reads the
+monolith's own `MarketPrices` table. No network.
+
+```csharp
+// Modules/Pricing/InProcessPriceProvider.cs
+public sealed class InProcessPriceProvider : IPriceProvider
+{
+    private readonly PricingService _pricing;
+
+    public async Task<PriceQuote?> GetCurrentPriceAsync(string commodity, CancellationToken ct)
+    {
+        var price = await _pricing.GetCurrentPriceAsync(commodity);   // same-process call
+        return price is null
+            ? null
+            : new PriceQuote(price.Commodity, price.CurrentPrice, price.UpdatedAtUtc);
+    }
+}
+
+// Modules/Pricing/PricingService.cs — the actual DB read (internal function)
+public async Task<MarketPrice?> GetCurrentPriceAsync(string commodity)
+{
+    return await _db.MarketPrices.AsNoTracking()
+        .FirstOrDefaultAsync(p => p.Commodity == commodity);          // local SQL
+}
+```
+
+**After — remote (HTTP request):**
+`RemotePriceProvider` implements the *same* interface but issues an HTTP
+`GET /prices/{commodity}` to a Pricing service instance instead of a DB read.
+
+```csharp
+// Modules/Pricing/RemotePriceProvider.cs
+public async Task<PriceQuote?> GetCurrentPriceAsync(string commodity, CancellationToken ct)
+{
+    var http = _httpFactory.CreateClient("pricing");
+    for (var attempt = 0; attempt <= 1; attempt++)          // retry once
+    {
+        var baseUrl = _pool.Next();                         // round-robin instance
+        using var response = await http.GetAsync(
+            $"{baseUrl}/prices/{Uri.EscapeDataString(commodity)}", ct);   // HTTP request
+        if (response.IsSuccessStatusCode)
+        {
+            var quote = await response.Content.ReadFromJsonAsync<PriceQuote>(ct);
+            ...
+        }
+    }
+    // fall back to last-known / baseline ...
+}
+```
+
+**What selects one or the other — `Program.cs`:**
+```csharp
+var useRemotePricing = configuration.GetValue<bool>("Features:UseRemotePricing", false);
+if (useRemotePricing)
+{
+    // ...
+    builder.Services.AddSingleton<IPriceProvider, RemotePriceProvider>(); // HTTP
+}
+else
+{
+    builder.Services.AddScoped<IPriceProvider, InProcessPriceProvider>(); // local DB
+}
+```
+
+> **Key takeaway:** the caller (`OrderService`) does not change at all. Swapping
+> the internal DB read for an HTTP request is a single registration decision
+> behind the `IPriceProvider` boundary — this is the seam that makes the
+> Strangler Fig / decomposition possible without touching order logic.
+
 ---
 
 ## 3. Configuration differences
