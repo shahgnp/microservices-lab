@@ -1,0 +1,20 @@
+@page "{id:int}"
+@model DetailsModel
+@{
+    ViewData["Title"] = $"Settlement {Model.Settlement?.Id}";
+}
+
+<h1>Settlement @Model.Settlement?.Id</h1>
+
+@if (Model.Settlement is not null)
+{
+    <dl class="detail">
+        <dt>Order</dt>
+        <dd><a asp-page="/Orders/Details" asp-route-id="@Model.Settlement.OrderId">#@Model.Settlement.OrderId</a></dd>
+        <dt>Trader</dt><dd>@Model.Order?.Trader</dd>
+        <dt>Commodity</dt><dd>@Model.Order?.Commodity</dd>
+        <dt>Amount</dt><dd>&euro;@Model.Settlement.Amount.ToString("0.00")</dd>
+        <dt>Status</dt><dd><span class="pill">@Model.Settlement.Status</span></dd>
+        <dt>Settled</dt><dd>@Model.Settlement.SettledAtUtc.ToLocalTime().ToString("g")</dd>
+    </dl>
+}

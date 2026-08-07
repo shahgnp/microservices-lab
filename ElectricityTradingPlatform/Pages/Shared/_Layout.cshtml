@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Electricity Trading Platform</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header>
+        <nav>
+            <a asp-page="/Index" class="brand">Electricity Trading</a>
+            <div class="links">
+                <a asp-page="/Orders/Index">Orders</a>
+                <a asp-page="/Settlements/Index">Settlements</a>
+                <a asp-page="/Notifications/Index">Notifications</a>
+                <a asp-page="/Reports/Daily">Daily Report</a>
+            </div>
+        </nav>
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+    <footer>
+        <span>Electricity Trading Platform &middot; single-process modular monolith</span>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

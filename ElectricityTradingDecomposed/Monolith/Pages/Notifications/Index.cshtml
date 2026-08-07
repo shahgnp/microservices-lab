@@ -1,0 +1,27 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<h1>Notifications</h1>
+<p class="muted">In-app alerts for order and settlement activity.</p>
+
+<ul class="notifications">
+@foreach (var n in Model.Notifications)
+{
+    <li class="@(n.Read ? "read" : "unread")">
+        <div class="notif-head">
+            <span class="pill">@n.Type</span>
+            <span class="muted">@n.SentAtUtc.ToLocalTime().ToString("g")</span>
+        </div>
+        <div class="notif-body">@n.Message</div>
+        <div class="notif-to">to @n.RecipientTrader</div>
+    </li>
+}
+</ul>
+
+@if (Model.Notifications.Count == 0)
+{
+    <p class="empty">No notifications.</p>
+}

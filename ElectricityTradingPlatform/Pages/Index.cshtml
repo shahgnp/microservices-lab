@@ -1,0 +1,30 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1>Electricity Trading Platform</h1>
+<p class="muted">
+    A single-process modular monolith. Orders, pricing, settlement,
+    notifications and reporting all run here together.
+</p>
+
+<div class="cards">
+    <a class="card" asp-page="/Orders/Index">
+        <strong>Orders</strong>
+        <span>Manage trade orders</span>
+    </a>
+    <a class="card" asp-page="/Settlements/Index">
+        <strong>Settlements</strong>
+        <span>Invoicing and payments</span>
+    </a>
+    <a class="card" asp-page="/Notifications/Index">
+        <strong>Notifications</strong>
+        <span>Trader alerts</span>
+    </a>
+    <a class="card" asp-page="/Reports/Daily">
+        <strong>Daily Report</strong>
+        <span>Trading summary and analytics</span>
+    </a>
+</div>

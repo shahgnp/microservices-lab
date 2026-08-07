@@ -1,0 +1,49 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Orders";
+}
+
+<h1>Orders</h1>
+<p class="muted">All orders, including those already matched, cancelled or pending a market match.</p>
+
+<a class="btn" asp-page="/Orders/Create">New Order</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Trader</th>
+            <th>Commodity</th>
+            <th>Side</th>
+            <th>Volume</th>
+            <th>Price</th>
+            <th>Value</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var order in Model.Orders)
+    {
+        <tr>
+            <td>@order.Id</td>
+            <td>@order.Trader</td>
+            <td>@order.Commodity</td>
+            <td>@order.Side</td>
+            <td>@order.Volume.ToString("0.##")</td>
+            <td>@order.Price.ToString("0.00")</td>
+            <td>@order.Value.ToString("0.00")</td>
+            <td>@order.SubmittedAtUtc.ToLocalTime().ToString("g")</td>
+            <td><span class="pill">@order.Status</span></td>
+            <td><a asp-page="/Orders/Details" asp-route-id="@order.Id">Details</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@if (Model.Orders.Count == 0)
+{
+    <p class="empty">No submitted orders.</p>
+}

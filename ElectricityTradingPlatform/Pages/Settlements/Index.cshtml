@@ -1,0 +1,39 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Settlements";
+}
+
+<h1>Settlements</h1>
+<p class="muted">Created automatically when an order is matched.</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Order</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Settled</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var s in Model.Settlements)
+    {
+        <tr>
+            <td>@s.Id</td>
+            <td><a asp-page="/Orders/Details" asp-route-id="@s.OrderId">#@s.OrderId</a></td>
+            <td>&euro;@s.Amount.ToString("0.00")</td>
+            <td><span class="pill">@s.Status</span></td>
+            <td>@s.SettledAtUtc.ToLocalTime().ToString("g")</td>
+            <td><a asp-page="/Settlements/Details" asp-route-id="@s.Id">Details</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@if (Model.Settlements.Count == 0)
+{
+    <p class="empty">No settlements yet.</p>
+}

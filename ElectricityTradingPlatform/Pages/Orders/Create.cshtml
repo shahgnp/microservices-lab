@@ -1,0 +1,41 @@
+@page
+@model CreateModel
+@{
+    ViewData["Title"] = "New Order";
+}
+
+<h1>New Order</h1>
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="error"></div>
+
+    <label asp-for="Form.Trader">Trader</label>
+    <input asp-for="Form.Trader" />
+    <span asp-validation-for="Form.Trader"></span>
+
+    <label asp-for="Form.Commodity">Commodity</label>
+    <select asp-for="Form.Commodity">
+        <option value="">Select commodity</option>
+        <option>Day-Ahead Peak</option>
+        <option>Base Load</option>
+        <option>Intraday</option>
+        <option>Renewable Offtake</option>
+    </select>
+    <span asp-validation-for="Form.Commodity"></span>
+
+    <label asp-for="Form.Side">Side</label>
+    <select asp-for="Form.Side">
+        <option value="Buy">Buy</option>
+        <option value="Sell">Sell</option>
+    </select>
+
+    <label asp-for="Form.Volume">Volume (MW)</label>
+    <input asp-for="Form.Volume" type="number" step="0.1" />
+    <span asp-validation-for="Form.Volume"></span>
+
+    <label asp-for="Form.Price">Price (&euro;/MWh)</label>
+    <input asp-for="Form.Price" type="number" step="0.01" />
+    <span asp-validation-for="Form.Price"></span>
+
+    <button type="submit" class="btn">Submit Order</button>
+</form>

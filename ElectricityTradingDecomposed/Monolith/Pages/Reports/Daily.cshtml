@@ -1,0 +1,145 @@
+@page
+@model DailyModel
+@{
+    ViewData["Title"] = "Daily Report";
+}
+
+<h1>Daily Trading Report</h1>
+<p class="muted">Aggregated across orders, settlements and market prices for @Model.Report?.Date.ToString("dd MMM yyyy").</p>
+
+@if (Model.Report is not null)
+{
+    <section>
+        <h2>Headline</h2>
+        <div class="cards">
+            <div class="card">
+                <strong>@Model.Report.OrderCount</strong>
+                <span>orders</span>
+            </div>
+            <div class="card">
+                <strong>&euro;@Model.Report.GrandTotal.ToString("0.00")</strong>
+                <span>executed value</span>
+            </div>
+            <div class="card">
+                <strong>@Model.Report.NotificationsSent</strong>
+                <span>notifications</span>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Volume and value by commodity</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Commodity</th>
+                    <th>Buy (MW)</th>
+                    <th>Sell (MW)</th>
+                    <th>Executed value</th>
+                    <th>Executed count</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var c in Model.Report.Commodities)
+            {
+                <tr>
+                    <td>@c.Commodity</td>
+                    <td>@c.BuyVolume.ToString("0.##")</td>
+                    <td>@c.SellVolume.ToString("0.##")</td>
+                    <td>&euro;@c.ExecutedValue.ToString("0.00")</td>
+                    <td>@c.ExecutedCount</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        @if (Model.Report.Commodities.Count == 0)
+        {
+            <p class="empty">No traded volume today.</p>
+        }
+    </section>
+
+    <section>
+        <h2>Settlement totals</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Commodity</th>
+                    <th>Pending</th>
+                    <th>Invoiced</th>
+                    <th>Paid</th>
+                    <th>Records</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var s in Model.Report.Settlements)
+            {
+                <tr>
+                    <td>@s.Commodity</td>
+                    <td>&euro;@s.Pending.ToString("0.00")</td>
+                    <td>&euro;@s.Invoiced.ToString("0.00")</td>
+                    <td>&euro;@s.Paid.ToString("0.00")</td>
+                    <td>@s.Count</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Current prices</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Commodity</th>
+                    <th>Price</th>
+                    <th>Updated (UTC)</th>
+                    <th>Source</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var c in Model.Report.CurrentPrices)
+            {
+                <tr>
+                    <td>@c.Commodity</td>
+                    <td>&euro;@c.Price.ToString("0.00")</td>
+                    <td>@c.UpdatedAtUtc.ToString("HH:mm:ss")</td>
+                    <td>@c.Source</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        @if (Model.Report.CurrentPrices.Count == 0)
+        {
+            <p class="empty">No prices recorded.</p>
+        }
+    </section>
+
+    <section>
+        <h2>Notable price movements</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Commodity</th>
+                    <th>Open</th>
+                    <th>Close</th>
+                    <th>High</th>
+                    <th>Low</th>
+                    <th>Volatility</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var m in Model.Report.Movements)
+            {
+                <tr>
+                    <td>@m.Commodity</td>
+                    <td>&euro;@m.Open.ToString("0.00")</td>
+                    <td>&euro;@m.Close.ToString("0.00")</td>
+                    <td>&euro;@m.High.ToString("0.00")</td>
+                    <td>&euro;@m.Low.ToString("0.00")</td>
+                    <td>@(m.Volatility.ToString("0.0000"))</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+}

@@ -1,0 +1,53 @@
+@page "{id:int}"
+@model DetailsModel
+@{
+    ViewData["Title"] = $"Order {Model.Order?.Id}";
+}
+
+<h1>Order @Model.Order?.Id</h1>
+
+@if (Model.Order is not null)
+{
+    <dl class="detail">
+        <dt>Trader</dt><dd>@Model.Order.Trader</dd>
+        <dt>Commodity</dt><dd>@Model.Order.Commodity</dd>
+        <dt>Side</dt><dd>@Model.Order.Side</dd>
+        <dt>Volume</dt><dd>@Model.Order.Volume.ToString("0.##") MW</dd>
+        <dt>Price</dt><dd>&euro;@Model.Order.Price.ToString("0.00") / MWh</dd>
+        <dt>Value</dt><dd>&euro;@Model.Order.Value.ToString("0.00")</dd>
+        <dt>Status</dt><dd><span class="pill">@Model.Order.Status</span></dd>
+        <dt>Submitted</dt><dd>@Model.Order.SubmittedAtUtc.ToLocalTime().ToString("g")</dd>
+        <dt>Executed</dt><dd>@(Model.Order.ExecutedAtUtc?.ToLocalTime().ToString("g") ?? "—")</dd>
+        <dt>Notified</dt><dd>@(Model.Order.NotificationSent ? "yes" : "no")</dd>
+    </dl>
+
+    <h2>Settlements</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Settled</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var s in Model.Settlements)
+        {
+            <tr>
+                <td>@s.Id</td>
+                <td>&euro;@s.Amount.ToString("0.00")</td>
+                <td><span class="pill">@s.Status</span></td>
+                <td>@s.SettledAtUtc.ToLocalTime().ToString("g")</td>
+                <td><a asp-page="/Settlements/Details" asp-route-id="@s.Id">Details</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    @if (Model.Settlements.Count == 0)
+    {
+        <p class="empty">No settlement records for this order.</p>
+    }
+}
