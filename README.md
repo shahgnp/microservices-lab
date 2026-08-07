@@ -23,3 +23,6 @@ The decomposed projects live under `ElectricityTradingDecomposed/`
 - Project location: `microservices/ElectricityTradingPlatform/`.
 - Everything assumes the default URL `http://localhost:5000`.
 - Install SQLite viewer extension in the VScode [https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer](https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer)
+
+## Canva Slides
+[https://canva.link/rag0vl6d5t4hq73](https://canva.link/rag0vl6d5t4hq73)
